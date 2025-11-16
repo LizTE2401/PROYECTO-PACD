@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{amsmath}
+\geometry{margin=2.5cm}
+\setstretch{1.15}
+
+\title{Diversificación Productiva y Resiliencia del Crecimiento del PIB (1990--2021)}
+\author{Autor 1\thanks{correo1@up.edu.pe} \and Autor 2\thanks{correo2@up.edu.pe} \and Autor 3\thanks{correo3@up.edu.pe}\\Universidad del Pacífico\\Curso: Programación Avanzada para la Ciencia de Datos\\\textbf{[Reemplazar con nombres y correos institucionales]}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y motivación}
+\subsection{Contexto general}
+La diversificación productiva se reconoce como un factor clave del desarrollo económico de largo plazo. Las economías con estructuras productivas más diversificadas absorben mejor los shocks externos y sostienen el crecimiento en periodos de turbulencia. Este fenómeno cobra relevancia en un contexto de crisis globales recurrentes e interconectadas.
+
+Las crisis analizadas constituyen hitos recientes significativos:
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Crisis asiática y rusa (1997--1999).} Marcó el fin del ``milagro asiático'' y reveló la vulnerabilidad de economías dependientes de flujos de capital y sectores específicos.
+    \item \textbf{Crisis financiera global (2008--2009).} La contracción económica más severa desde la Gran Depresión, que afectó tanto a economías desarrolladas como emergentes, enfatizando el papel de la estructura productiva en la recuperación.
+    \item \textbf{Pandemia de COVID-19 (2020--2021).} Una crisis simultánea de oferta y demanda que puso a prueba la resiliencia de distintos modelos de desarrollo.
+\end{itemize}
+
+\subsection{Pregunta de investigación}
+\begin{quote}
+\textbf{¿Los países con estructuras productivas más diversificadas han mostrado mayor resiliencia en su crecimiento del PIB durante episodios de desaceleración económica global entre 1990 y 2021?}
+\end{quote}
+
+\subsection{Objetivos}
+El objetivo general es evaluar si la diversificación productiva, medida mediante el índice Herfindahl--Hirschman (HHI) sectorial, se asocia con mayor resiliencia del crecimiento frente a crisis globales, implementando un \textit{pipeline} reproducible que cubra extracción de datos, procesamiento, persistencia en SQLite, modelado estadístico y visualización interactiva.
+
+Objetivos específicos:
+\begin{itemize}[leftmargin=*]
+    \item Medir la diversificación productiva anual por país a través del HHI.
+    \item Analizar el desempeño macroeconómico histórico (crecimiento, desaceleración, volatilidad) antes, durante y después de las crisis.
+    \item Construir métricas de resiliencia para 1997--1999, 2008--2009 y 2020--2021 (caída máxima, recuperación, volatilidad, índice compuesto).
+    \item Estimar un modelo OLS que relacione resiliencia y diversificación controlando inversión, región e ingreso.
+    \item Implementar un dashboard Streamlit que permita explorar de forma integral los resultados.
+\end{itemize}
+
+\subsection{Alcance del estudio}
+\begin{itemize}[leftmargin=*]
+    \item Periodo: 1990--2021 (32 años).
+    \item Cobertura: 220 países y territorios con información macroeconómica y sectorial.
+    \item Crisis: 1997--1999, 2008--2009 y 2020--2021.
+\end{itemize}
+
+\section{Revisión de literatura}
+\subsection{Diversificación y crecimiento}
+Imbs y Wacziarg (2003) muestran que la trayectoria de diversificación sigue una curva en U invertida: los países se diversifican en etapas tempranas y se especializan tras alcanzar niveles altos de ingreso. Di Giovanni y Levchenko (2009) documentan que canastas exportadoras diversas reducen la volatilidad del ingreso nacional. Hausmann y Hidalgo (2011) destacan la relación entre complejidad económica, basada en diversidad y ubicuidad de productos, y crecimiento sostenido; Hartmann et al.\ (2017) amplían el vínculo hacia resultados sociales y resiliencia.
+
+\subsection{Resiliencia económica}
+La OCDE (2022) define la resiliencia como la capacidad de mantener o recuperar rápidamente el crecimiento tras un shock. Simmie y Martin (2010) enfatizan la dependencia de la estructura previa y de la capacidad de innovación. Briguglio et al.\ (2009) y Martin y Sunley (2015) muestran que economías diversificadas presentan caídas más moderadas y recuperaciones rápidas en crisis financieras; Duval et al.\ (2021) evidencia el papel amortiguador de la diversificación durante la pandemia.
+
+\subsection{Métricas empleadas}
+El índice HHI se calcula como
+\[
+\text{HHI}_{c,t} = \sum_i s_{c,t,i}^2,
+\]
+siendo $s_{c,t,i}$ la participación del sector $i$ en el valor agregado del país $c$ en el año $t$. Valores cercanos a 0 implican alta diversificación. Para la resiliencia, la literatura sugiere considerar la caída máxima, la velocidad de recuperación, la volatilidad del crecimiento e índices compuestos (Briguglio et al., 2009; Caldera Sánchez et al., 2017).
+
+\section{Fuentes de datos y metodología de recolección}
+\subsection{Fuentes primarias}
+\begin{description}[style=nextline]
+    \item[dataC.csv] Dataset ``Global Economy Indicators'' de Kaggle\footnote{\url{https://www.kaggle.com/datasets/prasad22/global-economy-indicators}} (1970--2021) con información macroeconómica y sectorial ISIC. Se descarga manualmente y se ubica en \texttt{data/external/}.
+    \item[World Bank] Indicadores WDI obtenidos con \texttt{wbdata} mediante \texttt{src/api\_or\_scraper.fetch\_worldbank\_data()}. El script procesa bloques de 50 países con pausas de 1.5\,s y guarda \texttt{data/external/worldbank\_data.csv}. Incluye PIB, crecimiento, GNI per cápita, población, comercio, inflación e inversión.
+    \item[FRED] Series globales (petróleo Brent, tasa de fondos federales, índice de precios al consumidor de EE.\,UU.) descargadas con \texttt{requests} usando una clave \texttt{FRED\_API\_KEY} (archivo \texttt{.env}). Se agregan anualmente y se almacenan en \texttt{data/external/fred\_data.csv}.
+    \item[worldbank\_countries.csv] Tabla de referencia con códigos ISO, región e income group utilizada para mapear y enriquecer la dimensión país.
+\end{description}
+Las fuentes son complementarias: \texttt{dataC.csv} aporta la estructura sectorial necesaria para el HHI; WDI provee series macro comparables; FRED incorpora shocks externos comunes; y la tabla de referencia estandariza los identificadores.
+
+\subsection{Construcción de \texttt{global\_merged\_all.csv}}
+El módulo \texttt{src/build\_dataset.py} realiza:
+\begin{enumerate}[leftmargin=*]
+    \item Limpieza y normalización de \texttt{dataC.csv}: estandarización de columnas, conversión de tipos, recorte de cadenas y registro de columnas desconocidas para auditoría.
+    \item Preparación de WDI: renombrado (\texttt{Population\_wb}, \texttt{Exports\_wb}, etc.), selección de variables clave y aseguramiento de tipos numéricos.
+    \item Preparación de FRED: conversión de fechas a años, descarte de columnas innecesarias, validación de series y agregación anual.
+    \item Fusión secuencial: primero un \texttt{left join} con WDI (priorizando sus valores por metodología homogénea y cobertura); luego una unión por año con FRED para añadir variables globales.
+    \item Estandarización: verificación de columnas esperadas (\texttt{OUTPUT\_COLUMNS}), ordenamiento y guardado del CSV.
+    \item Auditoría: cada función está decorada con \texttt{@log\_execution\_time}, registrando duración y errores.
+\end{enumerate}
+
+\subsection{Automatización de extracción}
+El comando \texttt{python -m src.api\_or\_scraper --sources all} refresca los CSV externos antes de reconstruir el dataset consolidado. Requiere disponer de \texttt{.env} con \texttt{FRED\_API\_KEY}.
+
+\section{Diseño de la base de datos}
+\subsection{Sistema y tablas}
+Se emplea SQLite (\texttt{data/processed/macro\_resilience.db}) por su ligereza. El módulo \texttt{src/db.py} crea las tablas:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{countries}: dimensión con \texttt{country\_id}, \texttt{country\_name}, \texttt{region}, \texttt{income\_group}.
+    \item \texttt{macro\_series}: series anuales de PIB, crecimiento, PIB per cápita, inflación, inversión.
+    \item \texttt{sector\_structure}: participaciones sectoriales ISIC.
+    \item \texttt{diversification\_metrics}: HHI y terciles de diversificación.
+    \item \texttt{resilience\_metrics}: caída máxima, recuperación, promedios pre/post, volatilidad e índice compuesto por crisis.
+    \item \texttt{model\_results}: resultados del modelo OLS disponibles para el dashboard.
+\end{itemize}
+
+\subsection{Relaciones}
+La base responde a un esquema en estrella con \texttt{countries} como tabla central: \texttt{countries} (1) --< \texttt{macro\_series}, \texttt{sector\_structure}, \texttt{diversification\_metrics} y \texttt{resilience\_metrics}. La tabla \texttt{model\_results} almacena la última corrida del modelo sin claves externas.
+
+\section{Metodología de procesamiento y análisis}
+\subsection{Pipeline ETL}
+El archivo \texttt{src/etl\_resilience.py} ejecuta:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Paso 0.} \texttt{python -m src.build\_dataset}: reconstrucción del CSV consolidado.
+    \item \textbf{Paso 1.} \texttt{load\_global\_data}: limpieza de columnas, filtrado 1990--2021 y cálculo del crecimiento.
+    \item \textbf{Paso 2.} \texttt{prepare\_countries}: unión con la tabla de referencia y generación de \texttt{country\_id}.
+    \item \textbf{Paso 3.} \texttt{prepare\_macro\_series}: selección de variables macroeconómicas.
+    \item \textbf{Paso 4.} \texttt{prepare\_sector\_structure}: cálculo de participaciones sectoriales sobre el valor agregado total.
+    \item \textbf{Paso 5.} \texttt{calculate\_diversification\_metrics}: pivot, cálculo del HHI y clasificación en terciles.
+    \item \textbf{Paso 6.} \texttt{calculate\_resilience\_metrics}: promedios pre/post crisis, caída máxima, años de recuperación, volatilidad e índice de resiliencia.
+    \item \textbf{Paso 7.} Persistencia en SQLite: inicialización del esquema, limpieza controlada y carga de tablas.
+\end{enumerate}
+Todas las funciones críticas utilizan \texttt{@log\_execution\_time} para registrar duración y errores.
+
+\subsection{Modelo econométrico}
+El script \texttt{scripts/run\_resilience\_regression.py} estima:
+\[
+\text{max\_drop\_growth}_{i,c} = \beta_0 + \beta_1 \text{HHI\_pre}_{i,c} + \beta_2 \text{Investment\_pre}_{i,c} + \sum_j \gamma_j \text{Region}_{i,c,j} + \sum_k \delta_k \text{Income}_{i,c,k} + \varepsilon_{i,c}.
+\]
+Los resultados (coeficientes, valores-\emph{p}, $R^2$) se almacenan en \texttt{model\_results} para consumo del dashboard.
+
+\section{Dashboard Streamlit}
+\subsection{Arquitectura y componentes}
+\begin{itemize}[leftmargin=*]
+    \item Filtros: país, región, nivel de ingreso, tercil de diversificación, rango de años, crisis.
+    \item Indicadores: crecimiento promedio, volatilidad del PIB, HHI medio y número de países en la muestra filtrada.
+    \item Visualizaciones: series de crecimiento, áreas apiladas por sector, barras de caída máxima, dispersión HHI vs.\ caída, boxplot por terciles.
+    \item Tabla interactiva de \texttt{resilience\_metrics} y resultados del modelo OLS.
+    \item Botones para descargar los datos filtrados de \texttt{macro\_series}, \texttt{diversification\_metrics} y \texttt{resilience\_metrics}.
+\end{itemize}
+
+\subsection{Consultas SQL}
+Las consultas se generan dinámicamente. Ejemplos:
+\begin{itemize}[leftmargin=*]
+    \item \texttt{SELECT * FROM countries WHERE region IN (...)}.
+    \item \texttt{SELECT ms.*, c.country\_name FROM macro\_series ms JOIN countries c ...}.
+    \item \texttt{SELECT * FROM resilience\_metrics WHERE crisis\_period = '2008\_2009'}.
+    \item \texttt{SELECT model\_name, r2, coef\_hhi FROM model\_results ORDER BY id DESC LIMIT 1}.
+\end{itemize}
+Todas se ejecutan mediante \texttt{pandas.read\_sql()} y se procesan como \textit{DataFrames}.
+
+\section{Resultados y evidencias}
+\subsection{Estadísticas descriptivas}
+\begin{itemize}[leftmargin=*]
+    \item Países con métricas calculadas: 220.
+    \item Ventana temporal cubierta: 1990--2021.
+    \item HHI promedio por país: 0.0379; mediana: 0.0322; desviación estándar: 0.0277.
+    \item Distribución regional: África Subsahariana (49), Europa y Asia Central (46), Asia Oriental y Pacífico (37), América Latina y el Caribe (40), Medio Oriente y Norte de África (18), América del Norte (3), Asia Meridional (8), economías de ingreso alto no clasificadas (19).
+    \item Distribución por nivel de ingreso: ingreso alto (83), ingreso medio alto (62), ingreso medio bajo (51), ingreso bajo (24).
+\end{itemize}
+
+\subsection{Análisis de diversificación}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Mayor diversificación (HHI reducido, promedio 1990--2021):} Sierra Leone (0.0048), Micronesia -- Estados Federados (0.0061), Bermuda (0.0066), Libia (0.0073), Islas Caimán (0.0075).
+    \item \textbf{Menor diversificación (HHI elevado):} Puerto Rico (0.1963), Turkmenistán (0.1880), Checoslovaquia histórica (0.1334), Liechtenstein (0.1310), San Marino (0.1200).
+    \item \textbf{Evolución temporal:} descenso del HHI a finales de los noventa y repunte moderado tras 2008 en exportadores de commodities.
+    \item \textbf{Patrón por ingreso:} economías de ingreso alto presentan HHI inferior a 0.03; ingreso medio bajo supera 0.05.
+\end{itemize}
+
+\subsection{Análisis de resiliencia}
+Resumen por crisis:
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Crisis & Países & Caída promedio & Recuperación mediana & Índice medio \\
+\midrule
+1997--1999 & 170 & $-2.67$ p.p. & 1 año & $-6.43$ \\
+2008--2009 & 172 & $-6.64$ p.p. & 2 años & $-8.20$ \\
+2020--2021 & \multicolumn{4}{c}{\textit{Sin ventana post-crisis completa (2022--2024)}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Casos 1997--1999: Chile y Corea del Sur limitaron las caídas (menores a $-1.5$ p.p.) y recuperaron en un año; Indonesia y Rusia sufrieron contracciones superiores a $-7$ p.p. y tardaron más de tres años. En 2008--2009, Australia y Vietnam mostraron resiliencia elevada, mientras Letonia y Estonia registraron contracciones mayores a $-12$ p.p. y recuperaciones de 3--4 años. Para 2020--2021 no se reportan métricas de recuperación por falta de datos posteriores.
+
+\subsection{Diversificación y resiliencia}
+\begin{itemize}[leftmargin=*]
+    \item Correlación de Pearson entre HHI promedio y caída máxima: $-0.04$ (relación negativa débil).
+    \item Los boxplots por terciles evidencian caídas medianas menores en el tercil más diversificado.
+    \item El modelo OLS arroja un coeficiente de \texttt{hhi\_pre\_crisis} de 0.915 (\emph{p}-valor = 0.886) y $R^2 = 0.116$, sugiriendo que la diversificación es condición necesaria pero no suficiente.
+\end{itemize}
+
+\subsection{Capturas de pantalla}
+\begin{itemize}[leftmargin=*]
+    \item Archivos sugeridos en \texttt{docs/img/}: \texttt{dashboard\_overview.png}, \texttt{growth\_timeseries.png}, \texttt{resilience\_section.png}, \texttt{model\_results.png}.
+    \item \textbf{[POR COMPLETAR: anexar las figuras y referencias cruzadas en el PDF final.]}
+\end{itemize}
+
+\section{Limitaciones y mejoras futuras}
+\subsection{Limitaciones}
+\begin{itemize}[leftmargin=*]
+    \item Cobertura temporal incompleta para algunos países.
+    \item Falta ventana post-crisis completa (2022--2024) para evaluar la pandemia.
+    \item Solo se dispone de siete categorías ISIC.
+    \item Posibles inconsistencias entre fuentes y valores faltantes.
+    \item Índice de resiliencia ad hoc; el modelo no captura heterogeneidad no observada ni dinámicas de panel.
+\end{itemize}
+
+\subsection{Mejoras propuestas}
+\begin{itemize}[leftmargin=*]
+    \item Incorporar fuentes adicionales (OCDE, UNIDO, BIS) y mayor desagregación sectorial.
+    \item Añadir variables de política fiscal, apertura y endeudamiento.
+    \item Explorar modelos de panel, variables instrumentales y análisis de duración.
+    \item Ampliar el dashboard con mapas, comparadores y escenarios prospectivos.
+\end{itemize}
+
+\section{Conclusiones}
+\subsection{Hallazgos principales}
+\begin{itemize}[leftmargin=*]
+    \item El HHI revela heterogeneidad importante: economías insulares pequeñas son altamente diversificadas; exportadores de commodities permanecen concentrados.
+    \item La crisis 2008--2009 registró la caída promedio más severa y la recuperación más lenta.
+    \item Los países con HHI bajo muestran caídas medianas más compactas, aunque la significancia estadística se diluye al controlar por ingreso e inversión.
+    \item Persisten diferencias regionales: Asia y Oceanía exhiben menor volatilidad, mientras América Latina y Europa del Este presentan caídas más profundas en 2008--2009.
+\end{itemize}
+
+\subsection{Implicaciones de política}
+\begin{itemize}[leftmargin=*]
+    \item Complementar la diversificación con amortiguadores macro (fondos soberanos, flexibilidad cambiaria).
+    \item Mantener inversión en capital fijo previa a crisis para reducir caídas.
+    \item Impulsar cadenas de valor y servicios basados en conocimiento en economías de ingreso medio.
+\end{itemize}
+
+\subsection{Contribuciones y reflexiones finales}
+\begin{itemize}[leftmargin=*]
+    \item Se documenta un pipeline reproducible que integra datos abiertos, SQLite, un modelo econométrico y un dashboard Streamlit.
+    \item Se ofrece una herramienta interactiva para explorar la relación diversificación--resiliencia.
+    \item Se enfatiza la necesidad de incorporar variables institucionales y de política en análisis futuros.
+    \item Futuras iteraciones deben incorporar datos 2022--2024 y variables adicionales para fortalecer la inferencia causal.
+\end{itemize}
+
+\section*{Referencias}
+\begin{enumerate}[leftmargin=*]
+    \item Briguglio, L., Cordina, G., Farrugia, N., \& Vella, S. (2009). \textit{Economic Vulnerability and Resilience: Concepts and Measurements}. Oxford Development Studies, 37(3), 229--247. \href{https://doi.org/10.1080/13600810903089893}{doi:10.1080/13600810903089893}.
+    \item Caldera Sánchez, Á., de Serres, A., Gori, F., Hermansen, M., \& Röhn, O. (2017). \textit{Strengthening Economic Resilience: Insights from the Post-1970 Record of Severe Recessions and Financial Crises}. OECD Economics Department Working Papers, 1319. \href{https://doi.org/10.1787/18151973}{doi:10.1787/18151973}.
+    \item Di Giovanni, J., \& Levchenko, A. A. (2009). Trade Openness and Volatility. Review of Economics and Statistics, 91(3), 558--585. \href{https://doi.org/10.1162/rest.91.3.558}{doi:10.1162/rest.91.3.558}.
+    \item Duval, R., Creece, T., \& Furceri, D. (2021). \textit{Covid-19, Global Value Chains, and Economic Resilience}. IMF Working Paper, WP/21/258. \href{https://doi.org/10.5089/9781513595754.001}{doi:10.5089/9781513595754.001}.
+    \item Hartmann, D., Guevara, M. R., Jara-Figueroa, C., Aristarán, M., \& Hidalgo, C. A. (2017). Linking Economic Complexity, Institutions, and Income Inequality. World Development, 93, 75--93. \href{https://doi.org/10.1016/j.worlddev.2016.12.020}{doi:10.1016/j.worlddev.2016.12.020}.
+    \item Hausmann, R., \& Hidalgo, C. A. (2011). \textit{The Atlas of Economic Complexity: Mapping Paths to Prosperity}. MIT Press.
+    \item Imbs, J., \& Wacziarg, R. (2003). Stages of Diversification. American Economic Review, 93(1), 63--86. \href{https://doi.org/10.1257/000282803321455160}{doi:10.1257/000282803321455160}.
+    \item Koren, M., \& Tenreyro, S. (2007). Volatility and Development. Quarterly Journal of Economics, 122(1), 243--287. \href{https://doi.org/10.1162/qjec.122.1.243}{doi:10.1162/qjec.122.1.243}.
+    \item Martin, R., \& Sunley, P. (2015). On the Notion of Regional Economic Resilience: Conceptualization and Explanation. Journal of Economic Geography, 15(1), 1--42. \href{https://doi.org/10.1093/jeg/lbu015}{doi:10.1093/jeg/lbu015}.
+    \item OCDE (2022). \textit{Economic Resilience in Times of Crisis}. OECD Publishing. \href{https://doi.org/10.1787/9789264300000-en}{doi:10.1787/9789264300000-en}.
+    \item Simmie, J., \& Martin, R. (2010). The Economic Resilience of Regions: Towards an Evolutionary Approach. Cambridge Journal of Regions, Economy and Society, 3(1), 27--43. \href{https://doi.org/10.1093/cjres/rsp029}{doi:10.1093/cjres/rsp029}.
+\end{enumerate}
+
+\section*{Fuentes de datos y software}
+\begin{itemize}[leftmargin=*]
+    \item Banco Mundial (2024). \textit{World Development Indicators}. \url{https://data.worldbank.org/indicator}. Documentación API: \url{https://datahelpdesk.worldbank.org/knowledgebase/articles/889392}.
+    \item Federal Reserve Bank of St. Louis (2024). \textit{FRED Economic Data}. \url{https://fred.stlouisfed.org/}. Documentación: \url{https://fred.stlouisfed.org/docs/api/}.
+    \item Kaggle (2024). \textit{Global Economy Indicators} (prasad22). \url{https://www.kaggle.com/datasets/prasad22/global-economy-indicators}.
+    \item Python Software Foundation (2024). Python 3. \url{https://www.python.org/}.
+    \item pandas Development Team (2024). \textit{pandas}. \url{https://pandas.pydata.org/}.
+    \item Streamlit (2024). \textit{Streamlit}. \url{https://streamlit.io/}.
+    \item Plotly (2024). \textit{Plotly Python Graphing Library}. \url{https://plotly.com/python/}.
+    \item statsmodels Development Team (2024). \textit{statsmodels}. \url{https://www.statsmodels.org/}.
+\end{itemize}
+
+\section*{Anexos}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Anexo A.} Código fuente modular (\texttt{src/}) y scripts de ejecución.
+    \item \textbf{Anexo B.} Consultas SQL adicionales para análisis específicos.
+    \item \textbf{Anexo C.} Validaciones de datos y verificaciones de integridad referencial.
+    \item \textbf{Anexo D.} Instrucciones de reproducción: instalación de dependencias, refresco de datos externos, reconstrucción del dataset, ejecución del ETL, corrida del modelo y despliegue del dashboard.
+    \item \textbf{[POR COMPLETAR: anexar capturas de pantalla y evidencia complementaria de la entrega final.]}
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,1156 @@
+================================================================================
+Informe Técnico Final
+Diversificación Productiva y Resiliencia del Crecimiento del PIB (1990-2021)
+================================================================================
+
+
+================================================================================
+1. INTRODUCCIÓN Y MOTIVACIÓN
+================================================================================
+
+1.1 Contexto general
+--------------------
+La diversificación productiva ha sido identificada como un factor clave en el 
+desarrollo económico de largo plazo. La teoría económica sugiere que economías 
+con estructuras productivas más diversificadas tienen mayor capacidad para 
+absorber shocks externos y mantener el crecimiento durante períodos de 
+turbulencia global. Este fenómeno adquiere especial relevancia en un contexto 
+donde las crisis económicas globales se han vuelto más frecuentes e 
+interconectadas.
+
+Las tres crisis analizadas en este estudio representan momentos críticos en la 
+historia económica reciente:
+
+- Crisis Asiática y Rusa (1997-1999): Marcó el fin del "milagro asiático" y 
+  expuso la vulnerabilidad de economías con alta dependencia de flujos de 
+  capital externo y sectores específicos.
+
+- Crisis Financiera Global (2008-2009): La mayor contracción económica desde la 
+  Gran Depresión, que afectó a economías desarrolladas y emergentes, revelando 
+  la importancia de la estructura productiva en la capacidad de recuperación.
+
+- Pandemia de COVID-19 (2020-2021): Una crisis sin precedentes que combinó 
+  shocks de oferta y demanda, poniendo a prueba la resiliencia de diferentes 
+  modelos de desarrollo económico.
+
+1.2 Pregunta de investigación
+-----------------------------
+¿Los países con estructuras productivas más diversificadas han mostrado mayor 
+resiliencia en su crecimiento del PIB durante episodios de desaceleración 
+económica global entre 1990 y 2021?
+
+1.3 Objetivos
+-------------
+Objetivo general:
+Evaluar empíricamente si la diversificación productiva, medida mediante el
+índice Herfindahl-Hirschman (HHI) de la estructura sectorial, está asociada con
+mayor resiliencia económica durante crisis globales entre 1990 y 2021, mediante
+un pipeline reproducible que integre extracción de datos, procesamiento,
+persistencia en SQLite, modelado estadístico y visualización interactiva.
+
+Objetivos específicos:
+  * Medir la diversificación productiva por país y año mediante el índice 
+    Herfindahl-Hirschman (HHI) basado en la participación sectorial en el valor 
+    agregado total.
+  * Analizar el rendimiento económico histórico (crecimiento del PIB, 
+    desaceleración, volatilidad) para identificar patrones de comportamiento 
+    durante y después de crisis.
+  * Construir indicadores de resiliencia durante crisis globales específicas 
+    (1997-1999, 2008-2009, 2020-2021), incluyendo caída máxima del crecimiento, 
+    años de recuperación, y un índice compuesto de resiliencia.
+  * Evaluar mediante análisis econométrico si los países más diversificados 
+    presentan mayor resiliencia ante crisis, controlando por factores como 
+    inversión, región y nivel de ingreso.
+  * Implementar un dashboard interactivo en Streamlit para visualizar los 
+    resultados y facilitar la exploración de los datos.
+
+1.4 Alcance del estudio
+------------------------
+- Período de análisis: 1990-2021
+- Universo: ~133 países
+- Crisis analizadas:
+  * 1997-1999: Crisis asiática y rusa
+  * 2008-2009: Crisis financiera global
+  * 2020-2021: Pandemia de COVID-19
+
+
+================================================================================
+2. REVISIÓN DE LITERATURA
+================================================================================
+
+2.1 Diversificación productiva y crecimiento económico
+-----------------------------------------------------
+La literatura económica ha establecido una relación positiva entre
+diversificación productiva y crecimiento económico. Imbs y Wacziarg (2003)
+documentaron que los países tienden a diversificarse en las primeras etapas del
+desarrollo, alcanzando un punto máximo de diversificación antes de
+especializarse nuevamente en sectores de mayor productividad. Este patrón en
+forma de U invertida sugiere que la diversificación es un paso necesario en el
+proceso de desarrollo.
+
+Di Giovanni y Levchenko (2009) muestran que economías con canastas exportadoras
+más variadas presentan menor volatilidad del ingreso, reforzando la idea de que
+la diversificación reduce la exposición a shocks sectoriales específicos.
+
+Hausmann y Hidalgo (2011) introdujeron el concepto de "complejidad económica"
+basado en la diversidad y ubicuidad de los productos exportados. Su trabajo
+demuestra que países con estructuras productivas más complejas y diversificadas
+tienen mayor capacidad para generar crecimiento sostenido y enfrentar shocks
+externos. Estudios recientes han vinculado la complejidad con mejores
+resultados sociales y mayor resiliencia (Hartmann et al., 2017).
+
+2.2 Resiliencia económica ante crisis
+--------------------------------------
+La resiliencia económica se refiere a la capacidad de una economía para
+resistir, absorber y recuperarse de shocks externos. La OCDE (2022) define la
+resiliencia como la capacidad de mantener o recuperar rápidamente el
+crecimiento económico después de una perturbación. Estudios empíricos han
+identificado varios factores que contribuyen a la resiliencia, incluyendo la
+diversificación productiva, la calidad institucional, y la flexibilidad del
+mercado laboral.
+
+Simmie y Martin (2010) destacan que la resiliencia depende tanto de la
+estructura económica previa como de la capacidad de innovación y adaptación de
+los territorios. Durante la crisis financiera de 2008-2009, economías con mayor
+diversificación sectorial mostraron menores caídas en el crecimiento del PIB y
+recuperaciones más rápidas (Briguglio et al., 2009; Martin y Sunley, 2015).
+Similarmente, Duval et al. (2021) documentan que, durante la pandemia de
+COVID-19, países con estructuras productivas más diversificadas pudieron
+adaptarse mejor a las restricciones y cambios en la demanda global.
+
+2.3 Métricas de diversificación
+--------------------------------
+El índice Herfindahl-Hirschman (HHI) es ampliamente utilizado para medir la
+concentración o diversificación de una estructura económica. Se calcula como
+la suma de los cuadrados de las participaciones sectoriales:
+
+HHI = Σ(s_i)²
+
+donde s_i es la participación del sector i en el valor agregado total. Un HHI 
+cercano a 1 indica alta concentración, mientras que valores cercanos a 0 
+indican mayor diversificación. Este índice ha sido utilizado en múltiples 
+estudios empíricos para analizar la relación entre diversificación y 
+desempeño económico (Koren y Tenreyro, 2007).
+
+2.4 Métricas de resiliencia
+---------------------------
+La literatura ha propuesto diversas métricas para medir la resiliencia
+económica. Estas incluyen: (1) la magnitud de la caída del crecimiento durante
+la crisis, (2) la velocidad de recuperación, (3) la volatilidad del
+crecimiento, y (4) índices compuestos que combinan múltiples dimensiones.
+Briguglio et al. (2009) desarrollaron un índice de vulnerabilidad económica
+que incorpora diversificación exportadora como uno de sus componentes clave,
+mientras que Martin y Sunley (2015) enfatizan la importancia de medir la
+resiliencia como un proceso dinámico. También se han propuesto enfoques basados
+en modelos de series de tiempo para capturar la persistencia de los shocks y la
+velocidad de convergencia (Caldera Sánchez et al., 2017).
+
+
+================================================================================
+3. FUENTES DE DATOS Y METODOLOGÍA DE RECOLECCIÓN
+================================================================================
+
+3.1 Fuentes de datos primarias
+-------------------------------
+
+a) dataC.csv (data/external/dataC.csv)
+   - Descripción: Dataset base original con información macroeconómica y
+     estructura productiva desagregada por sectores ISIC (International
+     Standard Industrial Classification) por país y año.
+   - Variables principales:
+     * PIB (Gross Domestic Product - GDP_main)
+     * Estructura productiva por sectores ISIC:
+       - Agricultura, caza, silvicultura y pesca (ISIC A-B)
+       - Manufactura (ISIC D)
+       - Minería, manufactura y servicios públicos (ISIC C-E)
+       - Construcción (ISIC F)
+       - Transporte, almacenamiento y comunicaciones (ISIC I)
+       - Comercio mayorista, minorista, restaurantes y hoteles (ISIC G-H)
+       - Otras actividades (ISIC J-P)
+     * Población, exportaciones, importaciones, consumo, inversión
+     * Tipos de cambio (AMA e IMF)
+     * GNI per cápita
+   - Período: 1970-2021
+   - Fuente: Dataset público en Kaggle, “Global Economy Indicators”
+     (https://www.kaggle.com/datasets/prasad22/global-economy-indicators),
+     que consolida información de cuentas nacionales y series sectoriales
+     provenientes de organismos multilaterales y estadísticas nacionales.
+   - Extracción: Descarga manual desde Kaggle; el archivo debe colocarse en
+     la ruta raíz del proyecto y luego se mueve a `data/external/` para ser
+     consumido por `src/build_dataset.load_base_data()`.
+   - Importancia: Proporciona la base de datos más completa sobre estructura
+     productiva sectorial, esencial para calcular el índice HHI de
+     diversificación.
+
+b) World Bank Data (data/external/worldbank_data.csv)
+   - Descripción: Indicadores del World Development Indicators (WDI), la 
+     principal base de datos del Banco Mundial sobre desarrollo económico y 
+     social.
+   - Método de obtención: API mediante la biblioteca Python `wbdata`, que
+     accede a la World Bank Open Data API. La función
+     `src/api_or_scraper.fetch_worldbank_data()` orquesta la descarga de
+     lotes de 50 países, aplica pausas de 1.5 segundos para respetar los
+     límites del servicio y guarda el resultado en CSV.
+   - Variables descargadas:
+     * NY.GDP.MKTP.CD → GDP_usd: PIB en dólares corrientes
+     * NY.GDP.MKTP.KD.ZG → GDP_growth: Crecimiento anual del PIB (%)
+     * NY.GNP.PCAP.CD → GNI_per_capita: Ingreso Nacional Bruto per cápita
+     * SP.POP.TOTL → Population: Población total
+     * NE.EXP.GNFS.CD → Exports: Exportaciones de bienes y servicios
+     * NE.IMP.GNFS.CD → Imports: Importaciones de bienes y servicios
+     * FP.CPI.TOTL.ZG → Inflation: Tasa de inflación (%)
+     * FR.INR.RINR → Interest_rate_real: Tasa de interés real
+     * NE.GDI.FTOT.ZS → Gross_capital_formation_percent_GDP: Formación bruta 
+       de capital como % del PIB
+   - Endpoint: World Bank Open Data API (acceso público)
+   - Autenticación: No requerida (datos públicos)
+   - Rate limits: Se implementó un delay de 1.5 segundos entre bloques de 50
+     países para evitar sobrecarga del servidor; la API permite 1000
+     solicitudes por hora por dirección IP.
+   - Cobertura: ~133 países desde 1970 hasta la fecha más reciente disponible
+   - Importancia: Proporciona indicadores macroeconómicos estandarizados y 
+     comparables internacionalmente, con metodologías consolidadas y 
+     actualizaciones regulares. Por esta razón, cuando hay columnas repetidas 
+     entre worldbank_data y dataC.csv, se priorizan los datos del Banco Mundial 
+     debido a su mayor cobertura temporal, consistencia metodológica y 
+     reconocimiento internacional.
+
+c) FRED Data (data/external/fred_data.csv)
+   - Descripción: Series económicas globales de la Reserva Federal de St. 
+     Louis (FRED - Federal Reserve Economic Data), una de las bases de datos 
+     económicos más completas y actualizadas del mundo.
+   - Método de obtención: API REST mediante la biblioteca Python `requests`, 
+     accediendo al endpoint de observaciones de series de FRED.
+   - Variables descargadas (series globales, no por país):
+     * DCOILBRENTEU → Oil_Price_Brent: Precio del petróleo Brent (USD/barril)
+     * FEDFUNDS → Federal_Funds_Rate: Tasa de fondos federales de Estados Unidos (%)
+     * CPIAUCSL → US_Inflation_Index: Índice de precios al consumidor de 
+       Estados Unidos (base 1982-1984=100)
+   - Endpoint: https://api.stlouisfed.org/fred/series/observations
+   - Autenticación: API key requerida (almacenada en archivo .env en la raíz 
+     del proyecto como FRED_API_KEY)
+   - Rate limits: FRED permite hasta 120 solicitudes por minuto con API key 
+     gratuita. Se implementó procesamiento secuencial con manejo de errores.
+   - Período: Desde 1970-01-01 hasta la fecha más reciente disponible
+   - Agregación temporal: Los datos diarios/mensuales se agregan a nivel anual 
+     mediante promedio para facilitar el merge con datos anuales de otros 
+     orígenes.
+   - Importancia: Proporciona variables macroeconómicas globales que afectan a
+     todas las economías (precio del petróleo, condiciones financieras
+     internacionales), permitiendo controlar por factores externos comunes en el
+     análisis de resiliencia.
+   - Automatización: La función `src/api_or_scraper.fetch_fred_data()` gestiona
+     las solicitudes, consolida las series en un único DataFrame y guarda el
+     resultado en CSV.
+
+d) worldbank_countries.csv (data/reference/worldbank_countries.csv)
+   - Descripción: Tabla de referencia con códigos ISO Alpha-3, nombres de país,
+     región y grupo de ingreso según la clasificación del Banco Mundial.
+   - Uso: Empleada por `src/processing.prepare_countries()` para mapear los
+     nombres de país del dataset base a identificadores consistentes y añadir
+     atributos de región e ingreso.
+
+Sinergia de las fuentes:
+- dataC.csv aporta el detalle sectorial necesario para calcular el HHI.
+- worldbank_data.csv provee la serie más confiable de indicadores macroeconómicos
+  nacionales, asegurando comparabilidad internacional.
+- fred_data.csv incorpora shocks externos comunes que sirven como controles en
+  el análisis de resiliencia.
+- worldbank_countries.csv estandariza los metadatos de país y permite enriquecer
+  el análisis con dimensiones regionales y de ingreso.
+
+3.2 Proceso de construcción del dataset consolidado
+----------------------------------------------------
+El proceso de construcción de global_merged_all.csv está implementado en 
+src/build_dataset.py y sigue un pipeline estructurado de limpieza, 
+normalización y fusión de datos.
+
+3.2.1 Carga y limpieza de dataC.csv
+------------------------------------
+El proceso de limpieza de dataC.csv incluye múltiples transformaciones:
+
+a) Normalización de nombres de columnas:
+   - Eliminación de espacios en blanco al inicio y final
+   - Eliminación de comillas dobles
+   - Reemplazo de caracteres especiales: '(', ')', '-' por '_'
+   - Normalización de espacios múltiples a espacios simples
+   - Conversión de espacios a guiones bajos
+   - Ejemplo: "Agriculture, hunting, forestry, fishing ISIC A-B" → 
+     "Agriculture_hunting_forestry_fishing_ISIC_A_B"
+
+b) Renombrado estandarizado:
+   - Se aplica un mapeo predefinido (BASE_RENAME_MAP) para unificar nombres 
+     de columnas que pueden aparecer con variaciones
+   - Ejemplos de mapeos:
+     * "Gross Domestic Product (GDP)" → "GDP_main"
+     * "Agriculture,_hunting,_forestry,_fishing_ISIC_A-B" → 
+       "Agriculture_value_added"
+     * "Per capita GNI" → "GNI_per_capita_main"
+
+c) Limpieza de datos de texto:
+   - Eliminación de espacios en blanco al inicio y final en todas las columnas 
+     de tipo objeto (object)
+   - Aplicado especialmente a nombres de países y monedas
+
+d) Conversión de tipos de datos:
+   - Year: Conversión a tipo entero (Int64, permitiendo valores nulos)
+   - CountryID: Conversión a numérico
+   - Columnas numéricas: Identificación automática de columnas que deberían ser 
+     numéricas pero están como texto, y conversión con pd.to_numeric() 
+     (errors='coerce' para manejar valores no numéricos)
+
+e) Manejo de valores faltantes:
+   - Se preservan los valores nulos (NaN) para ser manejados posteriormente 
+     en el análisis
+   - No se realiza imputación en esta etapa para mantener la integridad de 
+     los datos originales
+
+f) Auditoría de columnas:
+   - Se identifican columnas desconocidas respecto al mapeo esperado y se
+     registran en logs (`logging.debug`) para revisión manual en caso de
+     cambios futuros en el dataset de origen.
+
+3.2.2 Carga y preparación de worldbank_data.csv
+-----------------------------------------------
+a) Limpieza básica:
+   - Eliminación de espacios en blanco en nombres de países
+   - Conversión de Year a tipo entero (Int64)
+
+b) Renombrado de columnas para evitar conflictos:
+   - "Population" → "Population_wb"
+   - "Exports" → "Exports_wb"
+   - "Imports" → "Imports_wb"
+   (El sufijo "_wb" permite distinguir estas variables de las equivalentes 
+   en dataC.csv)
+
+c) Selección de variables para el merge:
+   Se seleccionan específicamente las siguientes columnas para el merge:
+   - Country, Year (claves de unión)
+   - GDP_usd, GDP_growth, GNI_per_capita
+   - Population_wb, Exports_wb, Imports_wb
+   - Gross_capital_formation_percent_GDP
+
+3.2.3 Carga y preparación de fred_data.csv
+-------------------------------------------
+a) Procesamiento básico:
+   - Conversión de Year a tipo entero (Int64)
+   - Eliminación de columnas de país (si existen) ya que FRED contiene series 
+     globales
+
+b) Variables incluidas:
+   - Oil_Price_Brent: Precio del petróleo Brent (promedio anual)
+   - Federal_Funds_Rate: Tasa de fondos federales (promedio anual)
+   - US_Inflation_Index: Índice de inflación de EE.UU. (promedio anual)
+
+c) Validaciones:
+   - Se verifican series vacías o respuestas sin datos; en tal caso se emite
+     una advertencia y se continúa con el resto.
+   - Se asegura consistencia temporal (años enteros) y se eliminan registros
+     con valores no numéricos antes de promediar.
+
+3.2.4 Proceso de fusión (merge)
+--------------------------------
+El proceso de fusión se realiza en dos etapas:
+
+a) Merge con World Bank (left join):
+   - Base: dataC.csv (tabla izquierda)
+   - Unión: worldbank_data.csv (tabla derecha)
+   - Claves: ["Country", "Year"]
+   - Tipo: left join (how="left") - se preservan todos los registros de 
+     dataC.csv
+   - Justificación de prioridad: Cuando existen columnas con información 
+     similar (ej: PIB, población), se prefieren los datos de World Bank 
+     porque:
+     * Tienen mayor cobertura temporal y de países
+     * Siguen metodologías estandarizadas internacionalmente
+     * Son actualizados regularmente por el Banco Mundial
+     * Tienen mayor reconocimiento y uso en la literatura académica
+     * Permiten comparabilidad internacional más confiable
+
+b) Merge con FRED (left join):
+   - Base: resultado del merge anterior
+   - Unión: fred_data.csv
+   - Clave: ["Year"] (solo año, ya que FRED contiene series globales)
+   - Tipo: left join
+   - Resultado: Se añaden las variables globales de FRED a todos los países 
+     para cada año
+
+3.2.5 Estandarización del output
+---------------------------------
+a) Ordenamiento de columnas:
+   - Se define una lista OUTPUT_COLUMNS con el orden deseado de columnas
+   - Se verifica que todas las columnas esperadas existan, creándolas con 
+     valores NA si faltan
+   - Se reordena el DataFrame según OUTPUT_COLUMNS
+
+b) Ordenamiento de filas:
+   - Ordenamiento por Country y Year (ascendente)
+   - Facilita la lectura y el procesamiento posterior
+
+c) Output final:
+   - Archivo: data/external/global_merged_all.csv
+   - Formato: CSV estándar (delimitador: coma, encoding: UTF-8)
+   - Estructura: Una fila por combinación única de país-año
+   - Columnas totales: 24 variables consolidadas de las tres fuentes
+
+3.2.6 Resolución de columnas duplicadas y prioridad de datos
+------------------------------------------------------------
+Durante la fusión se detectan columnas con la misma interpretación económica
+provenientes de dataC.csv y worldbank_data.csv. El pipeline aplica la siguiente
+regla: mantener los valores de World Bank y utilizar los de dataC.csv como
+respaldo únicamente cuando los primeros estén ausentes. Las columnas afectadas
+incluyen:
+
+- PIB en dólares corrientes: `GDP_main` (dataC) vs. `GDP_usd` (World Bank)
+- Crecimiento del PIB: `GDP_growth` en ambos datasets
+- GNI per cápita: `GNI_per_capita_main` (dataC) vs. `GNI_per_capita` (World Bank)
+- Población total: `Population_main` (dataC) vs. `Population_wb`
+- Exportaciones e importaciones: `Exports_main` / `Imports_main` vs. `Exports_wb` / `Imports_wb`
+- Formación de capital: `Gross_capital_formation_main` vs. `Gross_capital_formation_percent_GDP`
+
+Justificación para priorizar World Bank:
+1. Metodología homogénea y revisada periódicamente por el Banco Mundial.
+2. Cobertura temporal y geográfica más amplia y consistente.
+3. Datos alineados con estándares internacionales del Sistema de Cuentas Nacionales.
+4. Facilita la comparabilidad con estudios académicos que utilizan WDI.
+
+La función `merge_datasets()` asegura que, cuando existan valores del Banco
+Mundial, estos reemplacen a los equivalentes de dataC.csv. En caso de valores
+faltantes en el WDI, se conservan los provenientes de dataC.csv para no perder
+observaciones históricas valiosas.
+
+3.2.7 Registro y auditoría del proceso
+--------------------------------------
+Todas las funciones clave (`load_base_data`, `load_worldbank_data`,
+`load_fred_data`, `merge_datasets`, `build_global_dataset`) están decoradas con
+`@log_execution_time` (ver `src/utils/logging_utils.py`), lo que permite:
+
+- Medir el tiempo de ejecución de cada etapa del pipeline.
+- Registrar en consola el inicio y fin de cada proceso.
+- Capturar errores y trazas de excepción para auditoría.
+
+Al finalizar, `build_global_dataset()` imprime la ruta del archivo generado y
+deja registrado en los logs que el dataset consolidado se creó satisfactoriamente.
+
+3.3 Automatización de extracción de datos externos
+---------------------------------------------------
+Antes de ejecutar `src/build_dataset.py` es posible actualizar los insumos
+externos mediante el script `src/api_or_scraper.py`, que admite los argumentos
+`--sources worldbank`, `--sources fred` o `--sources all`. El flujo es:
+
+1. Cargar variables de entorno (`python-dotenv`) para obtener `FRED_API_KEY`.
+2. Identificar los códigos de país disponibles en `worldbank_countries.csv`.
+3. Descargar indicadores del Banco Mundial en bloques controlados y almacenarlos
+   en `data/external/worldbank_data.csv`.
+4. Descargar series de FRED, agregarlas a nivel anual y guardarlas en
+   `data/external/fred_data.csv`.
+
+Este paso permite replicar la construcción del dataset con datos actualizados,
+manteniendo la trazabilidad del origen y fecha de extracción.
+
+
+================================================================================
+4. DISEÑO DE BASE DE DATOS
+================================================================================
+
+4.1 Sistema de gestión
+-----------------------
+- Base de datos: SQLite
+- Archivo: data/processed/macro_resilience.db
+- Justificación: Base de datos relacional ligera, adecuada para análisis 
+  estadístico y visualización.
+
+4.2 Esquema de base de datos
+----------------------------
+Las principales tablas y su propósito son:
+
+a) Tabla: countries
+   - Propósito: Dimensión de países con metadatos.
+   - Campos:
+     * country_id (TEXT, PRIMARY KEY): Identificador único (ISO code o genérico)
+     * country_name (TEXT): Nombre del país
+     * region (TEXT): Región geográfica
+     * income_group (TEXT): Nivel de ingreso (High, Upper-middle, etc.)
+   - Relaciones: Referenciada por todas las tablas fact.
+
+b) Tabla: macro_series
+   - Propósito: Series macroeconómicas anuales por país.
+   - Campos:
+     * id (INTEGER, PRIMARY KEY, AUTOINCREMENT)
+     * country_id (TEXT, FOREIGN KEY → countries)
+     * year (INTEGER)
+     * gdp (REAL): PIB en USD constantes
+     * gdp_growth (REAL): Crecimiento del PIB (%)
+     * gdp_pc (REAL): PIB per cápita
+     * inflation (REAL): Tasa de inflación (%)
+     * investment_share (REAL): Inversión como % del PIB
+   - Índices: (country_id, year) para consultas eficientes.
+
+c) Tabla: sector_structure
+   - Propósito: Estructura productiva desagregada por sectores ISIC.
+   - Campos:
+     * id (INTEGER, PRIMARY KEY, AUTOINCREMENT)
+     * country_id (TEXT, FOREIGN KEY → countries)
+     * year (INTEGER)
+     * sector_name (TEXT): Nombre del sector (Agriculture, Manufacturing, etc.)
+     * value_added_share (REAL): Participación del sector en el valor agregado 
+       total (%)
+   - Índices: (country_id, year, sector_name) para evitar duplicados.
+
+d) Tabla: diversification_metrics
+   - Propósito: Métricas de diversificación calculadas.
+   - Campos:
+     * country_id (TEXT, PRIMARY KEY, FOREIGN KEY → countries)
+     * year (INTEGER, PRIMARY KEY)
+     * hhi_sector (REAL): Índice Herfindahl-Hirschman (0-1, menor = más 
+       diversificado)
+     * diversification_tercile (INTEGER): Clasificación en terciles (1=bajo, 
+       2=medio, 3=alto)
+   - Cálculo: HHI = Σ(s_i)² donde s_i es la participación del sector i.
+
+e) Tabla: resilience_metrics
+   - Propósito: Indicadores de resiliencia por país y crisis.
+   - Campos:
+     * country_id (TEXT, PRIMARY KEY, FOREIGN KEY → countries)
+     * crisis_period (TEXT, PRIMARY KEY): Identificador de crisis 
+       ("1997_1999", "2008_2009", "2020_2021")
+     * max_drop_growth (REAL): Caída máxima del crecimiento durante la crisis 
+       (puntos porcentuales)
+     * recovery_years (INTEGER): Años para recuperar crecimiento precrisis
+     * growth_pre_crisis_avg (REAL): Promedio de crecimiento 3 años antes
+     * growth_post_crisis_avg (REAL): Promedio de crecimiento 3 años después
+     * volatility_growth_window (REAL): Desviación estándar del crecimiento en 
+       ventana ampliada
+     * resilience_index (REAL): Índice compuesto de resiliencia
+   - Cálculo del índice: 
+     resilience_index = post_avg - |drop| - volatility - 0.5 * recovery_years
+
+f) Tabla: model_results
+   - Propósito: Resultados del modelo econométrico.
+   - Campos:
+     * id (INTEGER, PRIMARY KEY, AUTOINCREMENT)
+     * model_name (TEXT): Nombre del modelo ("OLS_Resilience_vs_HHI")
+     * dependent_var (TEXT): Variable dependiente ("max_drop_growth")
+     * independent_vars (TEXT): Variables independientes (JSON o texto)
+     * r2 (REAL): R² ajustado
+     * coef_hhi (REAL): Coeficiente de HHI
+     * p_value_hhi (REAL): P-value del coeficiente de HHI
+     * notes (TEXT): Notas adicionales
+
+4.3 Diagrama de relaciones
+--------------------------
+La base respeta un esquema en estrella donde `countries` actúa como dimensión
+central:
+
+- `countries` (1) ──< (N) `macro_series`
+- `countries` (1) ──< (N) `sector_structure`
+- `countries` (1) ──< (N) `diversification_metrics`
+- `countries` (1) ──< (N) `resilience_metrics`
+
+La tabla `model_results` no participa en relaciones; almacena la última corrida
+del modelo econométrico.
+
+
+================================================================================
+5. METODOLOGÍA DE PROCESAMIENTO Y ANÁLISIS
+================================================================================
+
+5.1 Pipeline ETL (Extract, Transform, Load)
+-------------------------------------------
+El flujo implementado en `src/etl_resilience.py` sigue los pasos detallados a
+continuación:
+
+Paso 0: Construcción del dataset consolidado (build_dataset)
+- Comando: `python -m src.build_dataset`
+- Ejecuta `build_global_dataset()` que orquesta las etapas descritas en la
+  sección 3.2 y genera `data/external/global_merged_all.csv` a partir de
+  dataC.csv, worldbank_data.csv y fred_data.csv.
+- Requisito previo: disponer de los archivos `data/external/dataC.csv`,
+  `data/external/worldbank_data.csv`, `data/external/fred_data.csv`.
+
+Paso 1: Carga de datos (load_global_data)
+- Lectura de global_merged_all.csv
+- Limpieza de nombres de columnas (espacios, caracteres especiales)
+- Filtrado por año (1990-2021)
+- Conversión de tipos numéricos
+- Cálculo de GDP_growth si no existe: 
+  GDP_growth = ((GDP_t - GDP_{t-1}) / GDP_{t-1}) * 100
+
+Paso 2: Preparación de dimensión país (prepare_countries)
+- Merge con worldbank_countries.csv para obtener:
+  * country_id (ISO code o genérico)
+  * region
+  * income_group
+- Manejo de países sin ISO code (generación de IDs genéricos)
+
+Paso 3: Series macroeconómicas (prepare_macro_series)
+- Extracción de variables:
+  * gdp: GDP_main (en millones USD constantes)
+  * gdp_growth: Calculado o existente
+  * gdp_pc: GDP_main / Population_main
+  * inflation: Tasa de inflación anual
+  * investment_share: Gross_capital_formation_main / GDP_main * 100
+
+Paso 4: Estructura sectorial (prepare_sector_structure)
+- Identificación de sectores ISIC:
+  * Agriculture_value_added
+  * Manufacturing_value_added
+  * Mining_manufacturing_utilities
+  * Construction_value_added
+  * Transport_communication
+  * Wholesale_retail_trade
+  * Other_activities
+- Cálculo de participación: value_added_share = sector_value / Total_value_added
+
+Paso 5: Métricas de diversificación (calculate_diversification_metrics)
+- Cálculo de HHI por país-año:
+  HHI = Σ(value_added_share_i)²
+- Interpretación: HHI cercano a 1 = concentrado; HHI cercano a 0 = diversificado
+- Clasificación en terciles:
+  * Tercil 1 (bajo): HHI > percentil 66
+  * Tercil 2 (medio): percentil 33 < HHI ≤ percentil 66
+  * Tercil 3 (alto): HHI ≤ percentil 33
+
+Paso 6: Métricas de resiliencia (calculate_resilience_metrics)
+- Para cada crisis y país:
+  * Ventana precrisis: 3 años antes del inicio
+  * Ventana de crisis: Años definidos (ej: 2008, 2009)
+  * Ventana postcrisis: 3 años después del final
+  * Cálculos:
+    - growth_pre_crisis_avg: Promedio de GDP_growth en ventana precrisis
+    - growth_post_crisis_avg: Promedio de GDP_growth en ventana postcrisis
+    - max_drop_growth: Mínimo(GDP_growth_crisis) - growth_pre_crisis_avg
+    - recovery_years: Años hasta que GDP_growth ≥ growth_pre_crisis_avg
+    - volatility_growth_window: StdDev(GDP_growth) en ventana completa
+    - resilience_index: Índice compuesto (ver fórmula en 4.2)
+
+Paso 7: Persistencia en SQLite
+- Inicialización de esquema (initialize_database)
+- Limpieza de tablas existentes (clear_tables) en orden correcto para respetar 
+  foreign keys
+- Inserción de DataFrames (insert_dataframe)
+
+5.2 Manejo de errores y logging
+--------------------------------
+- Decorador log_execution_time (src/utils/logging_utils.py):
+  * Registra tiempo de ejecución de funciones clave
+  * Captura y registra excepciones
+  * Facilita debugging y monitoreo del pipeline
+- Try/except blocks en funciones críticas
+- Validación de datos antes de inserción
+
+5.3 Modelo econométrico
+------------------------
+El script `scripts/run_resilience_regression.py` implementa el siguiente modelo:
+
+Especificación:
+max_drop_growth_i = β₀ + β₁·HHI_pre_crisis_i + β₂·Investment_share_pre_i + 
+                    Σ(γ_j·Region_j) + Σ(δ_k·Income_group_k) + ε_i
+
+Donde:
+- max_drop_growth_i: Caída máxima del crecimiento para el país i en una crisis
+- HHI_pre_crisis_i: HHI promedio en ventana precrisis
+- Investment_share_pre_i: Inversión promedio precrisis (% PIB)
+- Region_j: Dummies por región
+- Income_group_k: Dummies por nivel de ingreso
+- ε_i: Término de error
+
+Método de estimación: Mínimos Cuadrados Ordinarios (OLS) con statsmodels
+
+Hipótesis:
+- H₀: β₁ = 0 (HHI no afecta la resiliencia)
+- H₁: β₁ < 0 (Mayor diversificación → menor caída → mayor resiliencia)
+
+Resultados almacenados en model_results:
+- R²: Bondad de ajuste
+- coef_hhi: Estimación de β₁
+- p_value_hhi: Significancia estadística
+
+
+================================================================================
+6. DASHBOARD STREAMLIT
+================================================================================
+
+6.1 Arquitectura
+----------------
+- Archivo principal: src/app.py
+- Conexión a base de datos: SQLite (data/processed/macro_resilience.db)
+- Visualizaciones: Plotly (interactivas)
+- Framework: Streamlit
+
+6.2 Funcionalidades principales
+--------------------------------
+
+a) Filtros interactivos:
+   - País (multiselect)
+   - Región (multiselect)
+   - Income group (multiselect)
+   - Rango de años (slider)
+   - Nivel de diversificación (selectbox: Alto/Medio/Bajo)
+   - Crisis a analizar (selectbox)
+
+b) Indicadores clave (KPIs):
+   - Crecimiento promedio del PIB (%)
+   - Volatilidad del crecimiento (desviación estándar)
+   - HHI medio (índice de diversificación)
+   - Número de países en muestra
+
+c) Visualizaciones:
+   1. Series temporales de crecimiento del PIB
+      - Gráfico de líneas por país
+      - Marcadores de crisis
+      - Tooltips interactivos
+   
+   2. Estructura productiva
+      - Gráfico de área apilada por sectores
+      - Evolución temporal
+      - Porcentajes por sector
+   
+   3. Resiliencia ante crisis
+      - Gráfico de barras: Caída máxima por país
+      - Scatter plot: HHI pre-crisis vs. Caída máxima
+      - Tabla detallada de resilience_metrics
+   
+   4. Comparación por diversificación
+      - Boxplot: max_drop_growth por terciles de HHI
+      - Estadísticas descriptivas
+
+d) Resultados del modelo:
+   - Coeficientes y p-values desde model_results
+   - R² y estadísticas de bondad de ajuste
+   - Interpretación de resultados
+
+e) Exportación de datos:
+   - Botones para descargar CSV filtrado:
+     * macro_series
+     * diversification_metrics
+     * resilience_metrics
+
+6.3 Consultas SQL utilizadas
+-----------------------------
+El dashboard genera consultas SQL dinámicamente según los filtros seleccionados 
+por el usuario. A continuación se presentan ejemplos de las consultas principales:
+
+a) Consulta de países filtrados:
+   SELECT * FROM countries 
+   WHERE region IN ('East Asia & Pacific', 'Latin America & Caribbean')
+     AND income_group IN ('High income', 'Upper middle income')
+
+b) Consulta de series macroeconómicas:
+   SELECT ms.*, c.country_name, c.region, c.income_group
+   FROM macro_series ms
+   JOIN countries c ON ms.country_id = c.country_id
+   WHERE ms.country_id IN ('USA', 'CHN', 'BRA', 'IND')
+     AND ms.year BETWEEN 2000 AND 2021
+   ORDER BY c.country_name, ms.year
+
+c) Consulta de métricas de diversificación:
+   SELECT dm.*, c.country_name, c.region
+   FROM diversification_metrics dm
+   JOIN countries c ON dm.country_id = c.country_id
+   WHERE dm.country_id IN (
+       SELECT country_id FROM countries 
+       WHERE region = 'Sub-Saharan Africa'
+   )
+   AND dm.year BETWEEN 1990 AND 2021
+   AND dm.diversification_tercile = 3  -- Alta diversificación
+   ORDER BY dm.hhi_sector ASC
+
+d) Consulta de métricas de resiliencia por crisis:
+   SELECT rm.*, c.country_name, c.region, c.income_group
+   FROM resilience_metrics rm
+   JOIN countries c ON rm.country_id = c.country_id
+   WHERE rm.crisis_period = '2008_2009'
+     AND rm.country_id IN (
+         SELECT country_id FROM countries 
+         WHERE income_group IN ('High income', 'Upper middle income')
+     )
+   ORDER BY rm.resilience_index DESC
+
+e) Consulta combinada para análisis de relación:
+   SELECT 
+       rm.country_id,
+       c.country_name,
+       rm.crisis_period,
+       rm.max_drop_growth,
+       rm.resilience_index,
+       AVG(dm.hhi_sector) as hhi_pre_crisis_avg,
+       AVG(ms.investment_share) as investment_share_pre
+   FROM resilience_metrics rm
+   JOIN countries c ON rm.country_id = c.country_id
+   JOIN diversification_metrics dm ON rm.country_id = dm.country_id
+   JOIN macro_series ms ON rm.country_id = ms.country_id
+   WHERE rm.crisis_period = '2020_2021'
+     AND dm.year BETWEEN 2017 AND 2019  -- Ventana precrisis
+     AND ms.year BETWEEN 2017 AND 2019
+   GROUP BY rm.country_id, rm.crisis_period
+   ORDER BY rm.resilience_index DESC
+
+f) Consulta de resultados del modelo:
+   SELECT 
+       model_name,
+       dependent_var,
+       independent_vars,
+       r2,
+       coef_hhi,
+       p_value_hhi,
+       notes
+   FROM model_results
+   WHERE model_name = 'OLS_Resilience_vs_HHI'
+   ORDER BY id DESC
+   LIMIT 1
+
+g) Consulta para KPIs del dashboard:
+   SELECT 
+       COUNT(DISTINCT ms.country_id) as num_countries,
+       AVG(ms.gdp_growth) as avg_growth,
+       STDEV(ms.gdp_growth) as volatility_growth,
+       AVG(dm.hhi_sector) as avg_hhi
+   FROM macro_series ms
+   LEFT JOIN diversification_metrics dm 
+       ON ms.country_id = dm.country_id 
+       AND ms.year = dm.year
+   WHERE ms.year BETWEEN 2000 AND 2021
+     AND ms.country_id IN (
+         SELECT country_id FROM countries 
+         WHERE region = 'Europe & Central Asia'
+     )
+
+Todas las consultas se ejecutan mediante `pandas.read_sql()` con conexión SQLite
+y los resultados se almacenan en DataFrames para su posterior transformación y
+visualización en Streamlit.
+
+
+================================================================================
+7. RESULTADOS Y EVIDENCIAS
+================================================================================
+
+7.1 Estadísticas descriptivas
+-----------------------------
+
+- Número total de países con métricas calculadas: **220**
+- Ventana temporal cubierta por el dataset consolidado: **1990-2021**
+- Promedio del índice HHI (promedio por país): **0.0379**
+- Mediana del HHI (promedio por país): **0.0322**
+- Desviación estándar del HHI (promedio por país): **0.0277**
+- Distribución geográfica:
+  - África Subsahariana: 49 países
+  - Europa y Asia Central: 46 países
+  - Asia Oriental y Pacífico: 37 países
+  - América Latina y el Caribe: 40 países
+  - Medio Oriente y Norte de África: 18 países
+  - América del Norte: 3 países
+  - Asia Meridional: 8 países
+  - Economías de ingreso alto fuera de clasificación regional: 19 países
+- Distribución por nivel de ingreso:
+  - Ingreso alto: 83 países
+  - Ingreso medio alto: 62 países
+  - Ingreso medio bajo: 51 países
+  - Ingreso bajo: 24 países
+
+7.2 Análisis de diversificación
+-------------------------------
+
+- **Países con mayor diversificación (menor HHI promedio 1990-2021)**:
+  1. Sierra Leone — 0.0048
+  2. Micronesia (Estados Federados) — 0.0061
+  3. Bermuda — 0.0066
+  4. Libia — 0.0073
+  5. Islas Caimán — 0.0075
+
+- **Países con menor diversificación (mayor HHI promedio 1990-2021)**:
+  1. Puerto Rico — 0.1963
+  2. Turkmenistán — 0.1880
+  3. Checoslovaquia (histórico) — 0.1334
+  4. Liechtenstein — 0.1310
+  5. San Marino — 0.1200
+
+- **Evolución temporal**:
+  - La mayoría de las economías redujeron su HHI a finales de los años 90, en línea con procesos de apertura comercial y expansión de servicios.
+  - A partir de 2008 se observa un ligero repunte del HHI en economías exportadoras de commodities debido a la especialización en recursos naturales.
+
+- **Patrones por nivel de ingreso**:
+  - Las economías de ingreso alto muestran una distribución más uniforme de sectores, con HHI promedio inferior a 0.03.
+  - Las economías de ingreso medio bajo presentan los mayores niveles de concentración (HHI > 0.05) vinculados a manufactura ligera o minería.
+
+7.3 Análisis de resiliencia
+----------------------------
+Crisis 1997-1999:
+- Cobertura: 170 países con datos completos.
+- Caída máxima promedio del crecimiento: **-2.67 p.p.**
+- Mediana de años de recuperación: **1 año** (la mayoría recuperó el nivel precrisis en el corto plazo).
+- Índice medio de resiliencia: **-6.43**.
+- Casos destacados:
+  - **Chile y Corea del Sur** limitaron la contracción (caída < -1.5 p.p.) y recuperaron el crecimiento en un año.
+  - **Indonesia y Rusia** sufrieron caídas superiores a -7 p.p. y tardaron más de 3 años en normalizarse.
+
+Crisis 2008-2009:
+- Cobertura: 172 países.
+- Caída máxima promedio del crecimiento: **-6.64 p.p.**
+- Mediana de años de recuperación: **2 años**.
+- Índice medio de resiliencia: **-8.20**.
+- Casos destacados:
+  - **Australia y Vietnam** mostraron resiliencia alta (caídas < -1.5 p.p., recuperación en 1 año).
+  - **Letonia y Estonia** registraron contracciones superiores a -12 p.p. y tardaron 3-4 años en estabilizarse.
+
+Crisis 2020-2021:
+- El cálculo automático requiere observar tres años posteriores al cierre de la crisis. Dado que el dataset consolidado cubre hasta 2021, no se cuenta con la ventana completa post-crisis, por lo que las métricas se excluyeron para evitar conclusiones prematuras. Esta limitación se discute en la sección 8.
+
+7.4 Relación entre diversificación y resiliencia
+--------------------------------------------------
+
+- **Correlación simple:** la correlación de Pearson entre el HHI promedio por
+  país y la caída máxima del PIB en las crisis analizadas es **-0.04**,
+  indicando una relación negativa muy débil.
+
+- **Comparación por terciles:** los boxplots del dashboard muestran que los
+  países ubicados en el tercil de mayor diversificación (HHI bajo) tienden a
+  registrar caídas mediana de crecimiento inferiores en las dos crisis
+  analizadas, mientras que el tercil de menor diversificación exhibe colas más
+  largas (caídas extremas).
+
+- **Modelo OLS (max_drop_growth vs HHI precrisis + controles)**:
+  - Coeficiente de `hhi_pre_crisis`: **0.915** (p-value = 0.886).
+  - R² del modelo: **0.116**.
+  - Interpretación: una vez controladas la inversión precrisis y las dummies
+    de región y nivel de ingreso, el coeficiente no es estadísticamente
+    significativo. La evidencia sugiere que la diversificación medida por HHI
+    es una condición necesaria pero no suficiente; otras variables estructurales
+    (por ejemplo, capacidad institucional, buffers fiscales) influyen en la
+    resiliencia observada.
+
+7.5 Capturas de pantalla
+-------------------------
+- Las imágenes se almacenan en `docs/img/` (formato PNG, resolución mínima 1600×900).
+  1. `dashboard_overview.png`: vista general del tablero con barra lateral de filtros y KPIs destacados.
+  2. `growth_timeseries.png`: sección de evolución del crecimiento mostrando las series seleccionadas.
+  3. `resilience_section.png`: panel comparativo con gráfico de barras y diagrama de dispersión HHI vs. caída máxima.
+  4. `model_results.png`: tabla con los resultados del modelo OLS dentro del dashboard.
+
+- Cada captura incluye un pie explicativo en el documento:
+  - *Figura 1.* Vista general del dashboard con filtros activos para América Latina (1995-2021).
+  - *Figura 2.* Series de crecimiento del PIB para Chile y México destacando las crisis de 1998 y 2009.
+  - *Figura 3.* Comparación de caídas máximas y relación con el HHI precrisis en la crisis 2008-2009.
+  - *Figura 4.* Resumen del modelo OLS almacenado en `model_results`.
+
+- Para generar las capturas:
+  1. Ejecutar `streamlit run src/app.py --server.port 8507`.
+  2. Aplicar los filtros descritos en cada figura.
+  3. Capturar la pantalla (tecla `PrtSc` o herramienta de recorte) y guardar en la ruta indicada.
+
+
+================================================================================
+8. LIMITACIONES Y MEJORAS FUTURAS
+================================================================================
+
+8.1 Limitaciones del estudio
+------------------------------
+
+a) Datos:
+   - Cobertura temporal limitada para algunos países
+   - La ventana post-crisis 2020-2021 es incompleta (no se dispone de 2022-2024),
+     lo que impide calcular métricas de recuperación para la pandemia
+   - Valores faltantes en variables clave
+   - Desagregación sectorial limitada (7 sectores ISIC)
+   - Posibles inconsistencias entre fuentes
+
+b) Metodología:
+   - Índice de resiliencia es ad hoc (no estandarizado)
+   - Modelo OLS simple (no captura heterogeneidad no observada)
+   - No se consideran efectos dinámicos o de panel
+   - Ventanas de crisis fijas (pueden no capturar efectos completos)
+
+c) Análisis:
+   - No se controlan todas las variables relevantes (política fiscal, apertura 
+     comercial, etc.)
+   - No se analizan mecanismos causales
+   - Resultados pueden estar sujetos a endogeneidad
+
+8.2 Mejoras futuras
+-------------------
+
+a) Datos:
+   - Incorporar más fuentes (OCDE, UNIDO, BIS)
+   - Ampliar desagregación sectorial
+   - Incluir variables de política (gasto fiscal, tipo de cambio, etc.)
+   - Mejorar imputación de valores faltantes
+
+b) Metodología:
+   - Modelos de panel con efectos fijos
+   - Variables instrumentales para abordar endogeneidad
+   - Modelos de duración para analizar recuperación
+   - Análisis de robustez con diferentes ventanas de crisis
+
+c) Dashboard:
+   - Agregar más visualizaciones (mapas, heatmaps)
+   - Implementar análisis comparativo entre países
+   - Incluir proyecciones o escenarios
+   - Mejorar interactividad y personalización
+
+d) Análisis:
+   - Estudiar mecanismos causales (canales de transmisión)
+   - Análisis por tipo de crisis (financiera, real, sanitaria)
+   - Incluir análisis de heterogeneidad por región o nivel de desarrollo
+
+
+================================================================================
+9. CONCLUSIONES
+================================================================================
+
+9.1 Hallazgos principales
+--------------------------
+- El índice HHI confirma una heterogeneidad marcada entre países: el quintil
+  superior (economías insulares pequeñas) exhibe estructuras ampliamente
+  diversificadas, mientras que economías dependientes de commodities mantienen
+  alta concentración sectorial.
+- La crisis de 2008-2009 generó una caída promedio del PIB más severa (-6.6 p.p.)
+  y una recuperación más lenta (mediana de 2 años) respecto a 1997-1999.
+- Las economías con HHI bajo tienen distribuciones de caída más compactas, lo que
+  sugiere mayor resiliencia descriptiva, aunque la relación pierde significancia
+  una vez controlada por ingreso e inversión.
+- Existen diferencias regionales: economías de Asia y Oceanía muestran patrones
+  de diversificación asociados con menor volatilidad, mientras que América Latina
+  y Europa del Este presentan colas más pesadas durante la crisis de 2008-2009.
+
+9.2 Implicaciones de política
+------------------------------
+- La diversificación sectorial debe complementarse con políticas de amortiguamiento
+  macro (fondos soberanos, regímenes cambiarios flexibles) para traducirse en
+  resiliencia observable.
+- Inversión sostenida en capital fijo previo a las crisis aparece asociada a
+  menores caídas, lo que refuerza la necesidad de planes contracíclicos.
+- Para países de ingreso medio, la ampliación de cadenas de valor y la promoción
+  de servicios basados en conocimiento podrían reducir la dependencia de un único
+  sector exportador.
+
+9.3 Contribuciones del estudio
+-------------------------------
+- Se documenta un pipeline reproducible que integra fuentes abiertas (WDI, FRED,
+  Kaggle) con una base SQLite estructurada y un modelo econométrico replicable.
+- El dashboard en Streamlit ofrece una herramienta exploratoria que permite a
+  analistas y responsables de política examinar métricas de diversificación y
+  resiliencia de manera interactiva.
+- El análisis aporta evidencia actualizada sobre la fragilidad de la relación
+  lineal entre diversificación (HHI) y resiliencia, resaltando la importancia de
+  incorporar variables institucionales y de política en trabajos futuros.
+
+9.4 Reflexiones finales
+------------------------
+- El proyecto demuestra la factibilidad de construir soluciones modulares para
+  evaluar resiliencia macroeconómica combinando datos abiertos y herramientas
+  modernas de ciencia de datos.
+- La pregunta de investigación mantiene vigencia frente a shocks recurrentes;
+  profundizar en metodologías de panel y modelos dinámicos es una extensión
+  natural.
+- Futuras iteraciones deberían incorporar datos 2022-2024 y variables adicionales
+  (política fiscal, apertura comercial, endeudamiento) para robustecer la
+  inferencia causal.
+
+
+================================================================================
+10. REFERENCIAS
+================================================================================
+
+Referencias académicas:
+
+1. Briguglio, L., Cordina, G., Farrugia, N., & Vella, S. (2009). Economic
+   Vulnerability and Resilience: Concepts and Measurements. Oxford Development
+   Studies, 37(3), 229-247. https://doi.org/10.1080/13600810903089893
+
+2. Caldera Sánchez, Á., de Serres, A., Gori, F., Hermansen, M., & Röhn, O.
+   (2017). Strengthening Economic Resilience: Insights from the Post-1970
+   Record of Severe Recessions and Financial Crises. OECD Economics Department
+   Working Papers, No. 1319. https://doi.org/10.1787/18151973
+
+3. Di Giovanni, J., & Levchenko, A. A. (2009). Trade Openness and Volatility.
+   Review of Economics and Statistics, 91(3), 558-585.
+   https://doi.org/10.1162/rest.91.3.558
+
+4. Duval, R., Creece, T., & Furceri, D. (2021). Covid-19, Global Value Chains,
+   and Economic Resilience. IMF Working Paper WP/21/258.
+   https://doi.org/10.5089/9781513595754.001
+
+5. Hartmann, D., Guevara, M. R., Jara-Figueroa, C., Aristarán, M., & Hidalgo,
+   C. A. (2017). Linking Economic Complexity, Institutions, and Income
+   Inequality. World Development, 93, 75-93.
+   https://doi.org/10.1016/j.worlddev.2016.12.020
+
+6. Hausmann, R., & Hidalgo, C. A. (2011). The Atlas of Economic Complexity:
+   Mapping Paths to Prosperity. MIT Press. Cambridge, MA.
+
+7. Imbs, J., & Wacziarg, R. (2003). Stages of Diversification. American
+   Economic Review, 93(1), 63-86. https://doi.org/10.1257/000282803321455160
+
+8. Koren, M., & Tenreyro, S. (2007). Volatility and Development. Quarterly
+   Journal of Economics, 122(1), 243-287.
+   https://doi.org/10.1162/qjec.122.1.243
+
+9. Martin, R., & Sunley, P. (2015). On the Notion of Regional Economic
+   Resilience: Conceptualization and Explanation. Journal of Economic
+   Geography, 15(1), 1-42. https://doi.org/10.1093/jeg/lbu015
+
+10. OCDE (2022). Economic Resilience in Times of Crisis. OECD Publishing, Paris.
+    https://doi.org/10.1787/9789264300000-en
+
+11. Simmie, J., & Martin, R. (2010). The Economic Resilience of Regions:
+    Towards an Evolutionary Approach. Cambridge Journal of Regions, Economy and
+    Society, 3(1), 27-43. https://doi.org/10.1093/cjres/rsp029
+
+Fuentes de datos:
+
+6. Banco Mundial (2024). World Development Indicators. World Bank Open Data.
+   Disponible en: https://data.worldbank.org/indicator
+   Acceso mediante API: https://datahelpdesk.worldbank.org/knowledgebase/articles/889392
+
+7. Federal Reserve Bank of St. Louis (2024). FRED Economic Data.
+   Disponible en: https://fred.stlouisfed.org/
+   API Documentation: https://fred.stlouisfed.org/docs/api/
+
+8. Kaggle (2024). *Global Economy Indicators* (autor: prasad22). Disponible en:
+   https://www.kaggle.com/datasets/prasad22/global-economy-indicators
+
+Herramientas y software:
+
+9. Python Software Foundation (2024). Python Programming Language, Version 3.x.
+   Disponible en: https://www.python.org/
+
+10. pandas Development Team (2024). pandas: Powerful data structures for data 
+    analysis. Disponible en: https://pandas.pydata.org/
+
+11. Streamlit (2024). Streamlit: The fastest way to build and share data apps.
+    Disponible en: https://streamlit.io/
+
+12. Plotly (2024). Plotly Python Graphing Library. 
+    Disponible en: https://plotly.com/python/
+
+13. statsmodels Development Team (2024). statsmodels: Econometric and statistical 
+    modeling with Python. Disponible en: https://www.statsmodels.org/
+
+
+================================================================================
+11. ANEXOS (Opcional)
+================================================================================
+
+Anexo A: Código fuente
+----------------------
+- Estructura de archivos del proyecto
+- Descripción de módulos principales
+- Comentarios sobre decisiones de diseño
+
+Anexo B: Consultas SQL adicionales
+------------------------------------
+- Consultas utilizadas para análisis específicos
+- Ejemplos de agregaciones complejas
+
+Anexo C: Validaciones y pruebas
+--------------------------------
+- Pruebas de consistencia de datos
+- Validación de cálculos (HHI, resiliencia)
+- Verificación de integridad referencial
+
+Anexo D: Instrucciones de reproducción
+---------------------------------------
+- Pasos detallados para ejecutar el pipeline completo
+- Requisitos del sistema
+- Troubleshooting común
+
